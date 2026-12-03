@@ -36,3 +36,25 @@
 - User accounts, permissions, or private image access.
 - Image search, external recipe import, or automatic image generation.
 - Replacing the existing recipe text fields or redesigning the recipe list.
+
+
+## 2. Top Risks
+
+The three highest risks are R1, R4, and R2. R1 ranks highest because the inherited backend does not currently have a media field or upload path, which could prevent valid images from being saved. R4 is next because image storage may work locally but fail after deployment. R2 is also high because non-image or oversized files could be accepted and create broken media references. R3 has the same exposure as R2, but R2 was selected as the third top risk because it directly affects data validation and saved recipe quality.
+
+## 3. Change Control
+
+Any requested change to the feature must first be written as a GitHub Issue. The team will estimate the change in days and discuss how it affects the scope, acceptance criteria, and risks. The team will then decide whether to approve or defer the change. If approved, the risk register, board, and build plan will be updated before work begins.
+
+## 4. Board Snapshot
+
+![Board snapshot](screenshots/board.png)
+
+## 5. Build Plan
+
+| Owner | Assigned Work |
+|---|---|
+| Deandre Chandler | Add the image upload control and display uploaded images on recipe cards. |
+| Gabriel Elias | Add backend support for receiving and storing the image reference. |
+| Rory Campbell | Write acceptance tests and test invalid, oversized, and missing image cases. |
+| Ubaydulla Noorullah | Review the frontend/backend connection, test the integrated feature, run regression tests, and review the pull request. |
