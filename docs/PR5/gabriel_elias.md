@@ -27,10 +27,10 @@
 - **Owner:** Gabriel Elias
 - **Response:** Mitigate
 - **Mitigation:** Test image uploads and retrieval using valid JPG, JPEG, and PNG files. Verify that uploaded images save successfully, are linked to the correct recipes, and display properly whenever users view those recipes. 
-- **Monitoring / trigger:** 
-- **Management:** Stop the feature merge, keep the recipe text save separate from the rejected media upload, and open a fix task for the validation or error-response path before release.
+- **Monitoring / trigger:** A valid image uploads successfully, but cannot be retrieved or displayed when the user views the saved recipe. 
+- **Management:** Investigate the image storage location and media reference, resolve the storage or retrieval issue, then rerun the image upload and display tests before completing the feature. 
 - **Status:** Open
 
 ## AI disclosure
 
-ChatGPT was used to format this file but all ideas are my own work.
+ChatGPT was used to help with grammar and wording. All risk selections, estimates, and final decisions were reviewed and completed by me. 
