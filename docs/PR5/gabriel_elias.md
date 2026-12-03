@@ -26,7 +26,7 @@
 
 - **Owner:** Gabriel Elias
 - **Response:** Mitigate
-- **Mitigation:** Test image uploads and retrieval using valid JPG, JPEG, and PNG files. Verify that uploaded images save successfully, are linked to the correct recipes, and display properly whenever users view those recipes. 
+- **Mitigation:** Test image uploads and retrieval using valid JPG, JPEG, PNG, and WebP files. Verify that uploaded images save successfully, are linked to the correct recipes, and display properly whenever users view those recipes. 
 - **Monitoring / trigger:** A valid image uploads successfully, but cannot be retrieved or displayed when the user views the saved recipe. 
 - **Management:** Investigate the image storage location and media reference, resolve the storage or retrieval issue, then rerun the image upload and display tests before completing the feature. 
 - **Status:** Open
