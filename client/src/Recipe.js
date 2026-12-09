@@ -1,9 +1,10 @@
 class Recipe {
-    constructor(username, recipeName, ingredients, instructions) {
+    constructor(username, recipeName, ingredients, instructions, image = "") {
         this.username = username;
         this.recipeName = recipeName;
         this.ingredients = [...ingredients];
         this.instructions = instructions;
+        this.image = image;
     }
 
     getName() {
@@ -43,7 +44,8 @@ class Recipe {
             username: this.username,
             recipeName: this.recipeName,
             ingredients: this.ingredients,
-            instructions: this.instructions
+            instructions: this.instructions,
+            image: this.image
         };
     }
 }

@@ -16,6 +16,11 @@ function Upload({ onRecipeSubmitted, }: { onRecipeSubmitted: () => void; }) {
     const [isSubmitting, setIsSubmitting] = React.useState(false);
     const submittingRef = React.useRef(false);
 
+    // #168: stores the chosen image as a data URL, its file name, and any validation error.
+    const [image, setImage] = React.useState("");
+    const [imageName, setImageName] = React.useState("");
+    const [imageError, setImageError] = React.useState("");
+
     // Updates the matching form field when the user types.
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -68,6 +73,50 @@ function Upload({ onRecipeSubmitted, }: { onRecipeSubmitted: () => void; }) {
         );
     };
 
+    // #168: accepts only JPG/PNG up to 5 MB, then reads the file as a data URL.
+    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.currentTarget.files?.[0];
+        setImageError("");
+
+        if (!file) {
+            setImage("");
+            setImageName("");
+            return;
+        }
+
+        const allowedTypes = ["image/jpeg", "image/png"];
+        const maxSize = 5 * 1024 * 1024;
+
+        if (!allowedTypes.includes(file.type)) {
+            setImageError("Please choose a JPG or PNG image.");
+            e.currentTarget.value = "";
+            return;
+        }
+
+        if (file.size > maxSize) {
+            setImageError("Image must be 5 MB or smaller.");
+            e.currentTarget.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            if (typeof reader.result === "string") {
+                setImage(reader.result);
+                setImageName(file.name);
+            }
+        };
+
+        reader.onerror = () => {
+            setImageError("The image could not be read. Please try another file.");
+            setImage("");
+            setImageName("");
+        };
+
+        reader.readAsDataURL(file);
+    };
+
     // Clears the form after a successful submission.
     const resetForm = () => {
         setUsername("");
@@ -75,6 +124,9 @@ function Upload({ onRecipeSubmitted, }: { onRecipeSubmitted: () => void; }) {
         setInstructions("");
         setIngredients([]);
         setIngredient("");
+        setImage("");
+        setImageName("");
+        setImageError("");
     };
 
     // Sends the recipe to the backend.
@@ -100,7 +152,8 @@ function Upload({ onRecipeSubmitted, }: { onRecipeSubmitted: () => void; }) {
                 username,
                 recipeName,
                 ingredients,
-                instructions
+                instructions,
+                image
             );
 
             const response = await fetch(
@@ -223,6 +276,24 @@ function Upload({ onRecipeSubmitted, }: { onRecipeSubmitted: () => void; }) {
                     rows={3}
                     required
                 />
+
+                <br />
+
+                {/* #168: optional recipe image */}
+                <label htmlFor="recipe-image">Recipe Image (optional):</label>
+
+                <input
+                    id="recipe-image"
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    onChange={handleImageChange}
+                />
+
+                {imageError && <p role="alert">{imageError}</p>}
+
+                {imageName && <p>Selected image: {imageName}</p>}
+
+                {image && <img src={image} alt="Recipe preview" width="300" />}
 
                 <br />
 
