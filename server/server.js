@@ -23,7 +23,9 @@ app.use(cors({
     "https://akshayapathipati.github.io",
   ],
 }));
-app.use(express.json());
+
+// Allow room for base64-encoded images
+app.use(express.json({ limit: "8mb" }));
 
 app.get("/", (req, res) => {
   res.json({
@@ -167,6 +169,17 @@ const recipeSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    // Image upload field
+    image: {
+      type: String,
+      default: "",
+      validate: {
+        validator: (value) =>
+          value === "" ||
+          /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value),
+        message: "Image must be a valid JPEG, PNG, or WEBP data URL.",
+      },
+    },
   }
 );
 
@@ -190,7 +203,13 @@ app.get("/api/recipes", async (req, res) => {
 
 app.post("/api/recipes", async (req, res) => {
   try {
-    const { username, recipeName } = req.body;
+    const {
+      username,
+      recipeName,
+      ingredients,
+      instructions,
+      image = "",
+    } = req.body || {};
 
      // Reject empty or whitespace-only recipe names
     if(typeof recipeName !== "string" || !recipeName.trim()) {
@@ -199,9 +218,26 @@ app.post("/api/recipes", async (req, res) => {
         })
     }
 
+     // ADD IMAGE VALIDATION HERE
+    if (
+      typeof image !== "string" ||
+      (
+        image !== "" &&
+        !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)
+      )
+    ) {
+      return res.status(400).json({
+        message: "Image must be a valid JPEG, PNG, or WEBP file.",
+      });
+    }
+
+    // Save recipe to MongoDB
     const recipe = await Recipe.create({
       username,
       recipeName,
+      ingredients,
+      instructions,
+      image,
     });
 
     // let collection = db.collection("records"); //what is db?
@@ -210,14 +246,14 @@ app.post("/api/recipes", async (req, res) => {
     return res.status(201).json({
       message: "Recipe saved successfully",
       recipe,
-    })
+    });
   } catch (error) {
     console.log("save failed ", error);
     return res.status(500).json({
       message: "Recipe NOT saved successfully :(",
-    })
+    });
   }
-})
+});
 
 //fetch and display user array
 const PORT = 5001;
