@@ -28,8 +28,7 @@ app.use(express.json({ limit: "8mb" }));
 
 app.get("/", (req, res) => {
   res.json({
-    message: "You found the PantryPal backend. Enjoy your stay.",
-    deploymentTest: "Rory PR4 Test"
+    message: "You found the PantryPal backend. Enjoy your stay."
   });
 });
 
@@ -178,7 +177,7 @@ const recipeSchema = new mongoose.Schema(
                   value
               ),
           message:
-              "Image must be a valid JPEG or PNG URL.",
+              "Image must be a valid JPEG or PNG data URL.",
       },
     },
   }
@@ -267,13 +266,18 @@ app.post("/api/recipes", async (req, res) => {
                     "Image must be a valid JPEG or PNG file.",
             });
         }
-
-        // Check image size (5 MB)
         if (image !== "") {
-            const base64Data = image.split(",")[1];
-            const imageSize = Buffer.from(base64Data, "base64").length;
-
-            if (imageSize > 5 * 1024 * 1024) {
+            const base64Data = image.split(",")[1] || "";
+            const padding = base64Data.endsWith("==")
+                ? 2
+                : base64Data.endsWith("=")
+                    ? 1
+                    : 0;
+        
+            const imageSizeInBytes =
+                Math.floor((base64Data.length * 3) / 4) - padding;
+        
+            if (imageSizeInBytes > 5 * 1024 * 1024) {
                 return res.status(400).json({
                     message: "Image must be 5 MB or smaller.",
                 });
