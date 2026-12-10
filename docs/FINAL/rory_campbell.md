@@ -39,6 +39,13 @@ Test file: `server/validation.test.js`
 
 ## 4. Full Suite
 
+After my pull request was merged into `main`, I ran the complete frontend and backend test suites.
+
+The frontend tests included the image-upload tests, recipe-search tests, and application tests. The backend tests included recipe validation, image validation, oversized-image rejection, missing-image handling, and recipe deletion.
+
+All tests passed after updating the old delete-test URL to the current Render backend URL. No regressions remained.
+
+![Full test suite results](screenshots/rory_campbell_full_suite.png)
 
 ## 5. My Risk
 
