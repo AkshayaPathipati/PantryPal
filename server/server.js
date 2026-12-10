@@ -305,6 +305,28 @@ app.post("/api/recipes", async (req, res) => {
     }
 });
 
+app.delete("/api/recipes/:id", async (req, res) => {
+  try {
+    const deletedRecipe = await Recipe.findByIdAndDelete(req.params.id);
+
+    if (!deletedRecipe) {
+      return res.status(404).json({
+        message: "Recipe not found.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Recipe deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Failed to delete recipe:", error);
+
+    return res.status(500).json({
+      message: "Recipe could not be deleted.",
+    });
+  }
+});
+
 //fetch and display user array
 const PORT = process.env.PORT || 5001;
 
