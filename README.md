@@ -178,6 +178,23 @@ If every box checks out, PantryPal is running correctly.
 
 ## Troubleshooting
 
+## How to Use the New Feature: Recipe Image Upload
+
+You can now attach one photo to a recipe.
+
+1. On the home page, find the **Upload Recipe** section.
+2. Fill in the username, recipe name, at least one ingredient, and instructions.
+3. Under **Recipe Image (optional)**, click **Choose File** and pick a **JPG or PNG up to 5 MB**. A preview of the image appears below the field.
+4. Click **Submit Recipe**. The button changes to **Submitting...** while it saves, so clicking it again won't create a duplicate.
+5. Click **Show Submitted Recipes**. Your recipe card shows the photo under **Picture**.
+
+**What happens with a bad file:**
+- Not a JPG or PNG: "Please choose a JPG or PNG image."
+- Bigger than 5 MB: "Image must be 5 MB or smaller."
+- No image at all: that's fine. The recipe still saves without a picture.
+
+---
+
 | Problem | What to try |
 | --- | --- |
 | `git`, `node` or `npm` is "not recognized" / "command not found" | Reinstall that tool, then close and reopen the terminal. |

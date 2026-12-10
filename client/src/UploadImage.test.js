@@ -1,6 +1,44 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import Upload from "./Upload";
 
+const fs = require("fs");
+const path = require("path");
+
+const fixture = (filename) =>
+    fs.readFileSync(
+        path.join(__dirname, "test-fixtures", filename)
+    );
+
+const png = new File(
+    [fixture("valid.png")],
+    "recipe.png",
+    { type: "image/png" }
+);
+
+const jpeg = new File(
+    [fixture("valid.jpg")],
+    "recipe.jpg",
+    { type: "image/jpeg" }
+);
+
+const gif = new File(
+    [fixture("unsupported.gif")],
+    "recipe.gif",
+    { type: "image/gif" }
+);
+
+const webp = new File(
+    [fixture("unsupported.webp")],
+    "recipe.webp",
+    { type: "image/webp" }
+);
+
+const oversizedImage = new File(
+    [fixture("oversized.jpg")],
+    "oversized.jpg",
+    { type: "image/jpeg" }
+);
+
 beforeEach(() => {
     window.alert = jest.fn();
     global.fetch = jest.fn(() =>
@@ -32,8 +70,6 @@ async function submit(container) {
 }
 
 test("AC1: a valid PNG under 5 MB shows a preview and is sent with the recipe", async () => {
-    const png = new File(["fake-png"], "toast.png", { type: "image/png" });
-
     const container = await fillFormWithFile(png);
     const body = await submit(container);
 
@@ -55,10 +91,6 @@ test("AC2: a non-image file shows a clear error and no image is sent", async () 
 test("AC2a: rejects an unsupported GIF image", () => {
     render(<Upload onRecipeSubmitted={() => {}} />);
 
-    const gif = new File(["fake gif data"], "recipe.gif", {
-        type: "image/gif",
-    });
-
     fireEvent.change(screen.getByLabelText(/recipe image/i), {
         target: { files: [gif] },
     });
@@ -73,10 +105,6 @@ test("AC2a: rejects an unsupported GIF image", () => {
 test("AC2b: rejects an unsupported WEBP image", () => {
     render(<Upload onRecipeSubmitted={() => {}} />);
 
-    const webp = new File(["fake webp data"], "recipe.webp", {
-        type: "image/webp",
-    });
-
     fireEvent.change(screen.getByLabelText(/recipe image/i), {
         target: { files: [webp] },
     });
@@ -90,12 +118,6 @@ test("AC2b: rejects an unsupported WEBP image", () => {
 
 test("AC3: an image larger than 5 MB shows a clear error", () => {
     render(<Upload onRecipeSubmitted={() => {}} />);
-
-    const oversizedImage = new File(
-        [new Uint8Array(5 * 1024 * 1024 + 1)],
-        "large-image.png",
-        { type: "image/png" }
-    );
 
     fireEvent.change(screen.getByLabelText(/recipe image/i), {
         target: { files: [oversizedImage] },
