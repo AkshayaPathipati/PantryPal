@@ -25,11 +25,11 @@ Test file: `server/imageValidation.test.js`
 
 ### After Screenshot
 
-![AC3 tests passing against the updated server code](screenshots\gabriel_elias_full_suite.png)
+![AC3 tests passing against the updated server code](screenshots\gabriel_elias_test_after.png)
 
 ## 4. Full Suite
 
-![Full test suite](full_suite.png)
+![Full test suite](screenshots\gabriel_elias_full_suite.png)
 
 - **Test results:** 24 tests passed, 0 tests failed.
 - **Remaining failures:** None. All tests passed.
