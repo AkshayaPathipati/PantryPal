@@ -76,7 +76,7 @@ test("sends a delete request when deletion is confirmed", async () => {
 
     await waitFor(() => {
         expect(global.fetch).toHaveBeenCalledWith(
-            "https://pantrypal-sbeo.onrender.com/api/recipes/recipe-123",
+            "https://pantrypal-hnep.onrender.com/api/recipes/recipe-123", 
             {
                 method: "DELETE",
             }
