@@ -306,7 +306,7 @@ app.post("/api/recipes", async (req, res) => {
 });
 
 //fetch and display user array
-const PORT = 5001;
+const PORT = process.env.PORT || 5001;
 
 // const mongoUri = process.env.MONGODB_URI;
 
