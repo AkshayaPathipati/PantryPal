@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const request = require("supertest");
 const { app, Recipe } = require("./server");
 const User = require("./User");
@@ -8,6 +10,17 @@ const validRecipe = {
     ingredients: ["flour"],
     instructions: "Mix and cook.",
 };
+
+const fixture = (filename) =>
+    fs
+        .readFileSync(path.join(__dirname, "test-fixtures", filename))
+        .toString("base64");
+
+const jpegBase64 = fixture("valid.jpg");
+const pngBase64 = fixture("valid.png");
+const oversizedJpegBase64 = fixture("oversized.jpg");
+const gifBase64 = fixture("unsupported.gif");
+const webpBase64 = fixture("unsupported.webp");
 
 describe("Bug Fix and Image Validation Tests", () => {
 
@@ -55,7 +68,7 @@ describe("Bug Fix and Image Validation Tests", () => {
     });
 
     test("AC1: Accept a valid JPEG image", async () => {
-        const image = "data:image/jpeg;base64,aGVsbG8=";
+        const image = `data:image/jpeg;base64,${jpegBase64}`;
 
         const response = await request(app)
             .post("/api/recipes")
@@ -69,7 +82,7 @@ describe("Bug Fix and Image Validation Tests", () => {
     });
 
     test("AC1: Accept a valid PNG image", async () => {
-        const image = "data:image/png;base64,aGVsbG8=";
+        const image = `data:image/png;base64,${pngBase64}`;
 
         const response = await request(app)
             .post("/api/recipes")
@@ -83,7 +96,7 @@ describe("Bug Fix and Image Validation Tests", () => {
     });
 
     test("AC2: Reject a GIF image", async () => {
-        const image = "data:image/gif;base64,aGVsbG8=";
+        const image = `data:image/gif;base64,${gifBase64}`;
 
         const response = await request(app)
             .post("/api/recipes")
@@ -99,7 +112,7 @@ describe("Bug Fix and Image Validation Tests", () => {
     });
 
     test("AC2: Reject a WEBP image", async () => {
-        const image = "data:image/webp;base64,aGVsbG8=";
+        const image = `data:image/webp;base64,${webpBase64}`;
 
         const response = await request(app)
             .post("/api/recipes")
@@ -115,11 +128,7 @@ describe("Bug Fix and Image Validation Tests", () => {
     });
 
     test("AC3: Reject an image larger than 5 MB", async () => {
-        const oversizedBase64 = Buffer.alloc(
-            5 * 1024 * 1024 + 1
-        ).toString("base64");
-
-        const image = `data:image/png;base64,${oversizedBase64}`;
+        const image = `data:image/png;base64,${oversizedJpegBase64}`;
 
         const response = await request(app)
             .post("/api/recipes")
@@ -140,7 +149,11 @@ describe("Bug Fix and Image Validation Tests", () => {
             .send(validRecipe);
 
         expect(response.status).toBe(201);
-        expect(Recipe.create).toHaveBeenCalled();
+        expect(Recipe.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                image: "",
+            })
+        );
     });
 
     test("Delete a recipe successfully", async () => {
