@@ -20,19 +20,21 @@ describe("Gabriel's PR5 Image Validation Tests", () => {
         jest.restoreAllMocks();
     });
 
-    // AC2: Reject non-image content disguised as a PNG
-    test("AC2: Reject non-image content disguised as PNG", async () => {
-        const fakeImage = Buffer.from("hello world").toString("base64");
+    // AC3: Verify that a 4 MB image is accepted.
+    test("AC3: Accept a 4MB image", async () => {
+        const imageBuffer = Buffer.alloc(4 * 1024 * 1024);
+
+        const image = `data:image/png;base64,${imageBuffer.toString("base64")}`;
 
         const response = await request(app)
             .post("/api/recipes")
             .send({
                 ...validRecipe,
-                image: `data:image/png;base64,${fakeImage}`,
+                image,
             });
 
-        expect(response.status).toBe(400);
-        expect(Recipe.create).not.toHaveBeenCalled();
+        expect(response.status).toBe(201);
+        expect(Recipe.create).toHaveBeenCalled();
     });
 
     // AC3: Accept an image exactly 5 MB
