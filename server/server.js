@@ -24,8 +24,7 @@ app.use(cors({
   ],
 }));
 
-// Allow room for base64-encoded images
-app.use(express.json({ limit: "8mb" }));
+app.use(express.json({ limit: "7mb" }));
 
 app.get("/", (req, res) => {
   res.json({
@@ -169,15 +168,17 @@ const recipeSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-    // Image upload field
     image: {
       type: String,
       default: "",
       validate: {
-        validator: (value) =>
-          value === "" ||
-          /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value),
-        message: "Image must be a valid JPEG, PNG, or WEBP data URL.",
+          validator: (value) =>
+              value === "" ||
+              /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
+                  value
+              ),
+          message:
+              "Image must be a valid JPEG, PNG, WEBP, or GIF data URL.",
       },
     },
   }
@@ -202,57 +203,90 @@ app.get("/api/recipes", async (req, res) => {
 });
 
 app.post("/api/recipes", async (req, res) => {
-  try {
-    const {
-      username,
-      recipeName,
-      ingredients,
-      instructions,
-      image = "",
-    } = req.body || {};
+    try {
+        const {
+            username,
+            recipeName,
+            ingredients,
+            instructions,
+            image = "",
+        } = req.body || {};
 
-     // Reject empty or whitespace-only recipe names
-    if(typeof recipeName !== "string" || !recipeName.trim()) {
-        return res.status(400).json({
-            message: "Recipe name cannot be empty."
-        })
+        if (
+            typeof recipeName !== "string" ||
+            !recipeName.trim()
+        ) {
+            return res.status(400).json({
+                message: "Recipe name cannot be empty.",
+            });
+        }
+
+        if (
+            typeof username !== "string" ||
+            !username.trim()
+        ) {
+            return res.status(400).json({
+                message: "Username cannot be empty.",
+            });
+        }
+
+        if (
+            !Array.isArray(ingredients) ||
+            ingredients.length === 0 ||
+            ingredients.some(
+                (item) =>
+                    typeof item !== "string" ||
+                    !item.trim()
+            )
+        ) {
+            return res.status(400).json({
+                message: "At least one valid ingredient is required.",
+            });
+        }
+
+        if (
+            typeof instructions !== "string" ||
+            !instructions.trim()
+        ) {
+            return res.status(400).json({
+                message: "Instructions cannot be empty.",
+            });
+        }
+
+        if (
+            typeof image !== "string" ||
+            (
+                image !== "" &&
+                !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
+                    image
+                )
+            )
+        ) {
+            return res.status(400).json({
+                message:
+                    "Image must be a valid JPEG, PNG, WEBP, or GIF file.",
+            });
+        }
+
+        const recipe = await Recipe.create({
+            username: username.trim(),
+            recipeName: recipeName.trim(),
+            ingredients: ingredients.map((item) => item.trim()),
+            instructions: instructions.trim(),
+            image,
+        });
+
+        return res.status(201).json({
+            message: "Recipe saved successfully",
+            recipe,
+        });
+    } catch (error) {
+        console.log("save failed ", error);
+
+        return res.status(500).json({
+            message: "Recipe NOT saved successfully :(",
+        });
     }
-
-     // ADD IMAGE VALIDATION HERE
-    if (
-      typeof image !== "string" ||
-      (
-        image !== "" &&
-        !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image)
-      )
-    ) {
-      return res.status(400).json({
-        message: "Image must be a valid JPEG, PNG, or WEBP file.",
-      });
-    }
-
-    // Save recipe to MongoDB
-    const recipe = await Recipe.create({
-      username,
-      recipeName,
-      ingredients,
-      instructions,
-      image,
-    });
-
-    // let collection = db.collection("records"); //what is db?
-    // let result = await collection.insertOne(recipe);
-
-    return res.status(201).json({
-      message: "Recipe saved successfully",
-      recipe,
-    });
-  } catch (error) {
-    console.log("save failed ", error);
-    return res.status(500).json({
-      message: "Recipe NOT saved successfully :(",
-    });
-  }
 });
 
 //fetch and display user array
