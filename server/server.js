@@ -28,8 +28,7 @@ app.use(express.json({ limit: "7mb" }));
 
 app.get("/", (req, res) => {
   res.json({
-    message: "You found the PantryPal backend. Enjoy your stay.",
-    deploymentTest: "Rory PR4 Test"
+    message: "You found the PantryPal backend. Enjoy your stay."
   });
 });
 
@@ -174,11 +173,11 @@ const recipeSchema = new mongoose.Schema(
       validate: {
           validator: (value) =>
               value === "" ||
-              /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
+              /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(
                   value
               ),
           message:
-              "Image must be a valid JPEG, PNG, WEBP, or GIF data URL.",
+              "Image must be a valid JPEG or PNG data URL.",
       },
     },
   }
@@ -257,15 +256,32 @@ app.post("/api/recipes", async (req, res) => {
             typeof image !== "string" ||
             (
                 image !== "" &&
-                !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
+                !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(
                     image
                 )
             )
         ) {
             return res.status(400).json({
                 message:
-                    "Image must be a valid JPEG, PNG, WEBP, or GIF file.",
+                    "Image must be a valid JPEG or PNG file.",
             });
+        }
+        if (image !== "") {
+            const base64Data = image.split(",")[1] || "";
+            const padding = base64Data.endsWith("==")
+                ? 2
+                : base64Data.endsWith("=")
+                    ? 1
+                    : 0;
+        
+            const imageSizeInBytes =
+                Math.floor((base64Data.length * 3) / 4) - padding;
+        
+            if (imageSizeInBytes > 5 * 1024 * 1024) {
+                return res.status(400).json({
+                    message: "Image must be 5 MB or smaller.",
+                });
+            }
         }
 
         const recipe = await Recipe.create({
