@@ -25,7 +25,7 @@ function App() {
         setLoading(true);
         setError("");
 
-        fetch("https://pantrypal-sbeo.onrender.com/api/recipes", {
+        fetch("https://pantrypal-hnep.onrender.com/api/recipes", {
             cache: "no-store",
         })
             .then((response) => {
@@ -58,7 +58,7 @@ function App() {
 
         try {
             const response = await fetch(
-                `https://pantrypal-sbeo.onrender.com/api/recipes/${recipe._id}`,
+                `https://pantrypal-hnep.onrender.com/api/recipes/${recipe._id}`,
                 {
                     method: "DELETE",
                 }

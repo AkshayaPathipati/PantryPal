@@ -157,7 +157,7 @@ function Upload({ onRecipeSubmitted, }: { onRecipeSubmitted: () => void; }) {
             );
 
             const response = await fetch(
-                "https://pantrypal-sbeo.onrender.com/api/recipes",
+                "https://pantrypal-hnep.onrender.com/api/recipes",
                 {
                     method: "POST",
                     headers: {
