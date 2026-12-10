@@ -34,7 +34,7 @@ Still failing: the App.test.js test "sends a delete request when deletion is con
 
 **What I did:** I posted the agreed format on #168 and #160 on Dec 8, and listed the server changes needed for #169: a larger size limit, an image field in the database, and saving all recipe fields. I kept building the frontend, since the client-side checks and tests do not depend on the server. Gabriel's server fix merged in PR #179, so the server now accepts images up to 5 MB and saves them with the recipe.
 
-**Final status:** Became an issue
+**Final status:** Closed
 
 ## 6. AI Disclosure
 
